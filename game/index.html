@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Far Signal — a space exploration game</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Far Signal: fly a lone probe through a star cluster, scan planets and follow a mysterious repeating signal to its source"></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+
+<!-- Top HUD: resources, signal, codex, seed -->
+<header id="hud" class="hidden">
+  <div class="brand">FAR SIGNAL</div>
+  <div class="meters">
+    <div class="meter"><label>FUEL</label><div class="bar"><div id="fuel-fill" class="fill fuel"></div></div><span id="fuel-num">100</span></div>
+    <div class="meter"><label>ENERGY</label><div class="bar"><div id="energy-fill" class="fill energy"></div></div><span id="energy-num">100</span></div>
+    <div class="meter"><label>HULL</label><div class="bar"><div id="hull-fill" class="fill hull"></div></div><span id="hull-num">100</span></div>
+  </div>
+  <div class="signal"><span id="signal-dot" class="dot">●</span> SIGNAL <strong id="signal-num">4%</strong></div>
+  <div class="sys"><span id="system-name">HELIOS GATE</span></div>
+  <div class="meta"><span>CODEX <strong id="codex-num">0</strong></span><span id="seed-num">SEED 7</span></div>
+  <div class="actions">
+    <button id="btn-map" type="button">MAP (M)</button>
+    <button id="btn-mute" type="button">🔊 SOUND</button>
+  </div>
+</header>
+
+<!-- Discovery log -->
+<aside id="log-panel">
+  <h2>SHIP LOG</h2>
+  <ul id="log"></ul>
+</aside>
+
+<!-- Toast messages -->
+<div id="toast"></div>
+
+<!-- Tutorial hint -->
+<div id="hint"></div>
+
+<!-- Galaxy map info panel -->
+<section id="map-panel" class="hidden">
+  <h2 id="map-sys-name">Ember Drift</h2>
+  <p id="map-sys-blurb"></p>
+  <p id="map-sys-cost"></p>
+  <button id="btn-jump" type="button">JUMP ➜</button>
+  <p class="keys">Click a linked system to select it • Enter to jump • M to fly back</p>
+</section>
+
+<!-- Title screen -->
+<section id="screen-title" class="screen">
+  <div class="panel">
+    <p class="kicker">A LONE PROBE &nbsp;•&nbsp; SEVEN SYSTEMS &nbsp;•&nbsp; ONE SIGNAL</p>
+    <h1>FAR SIGNAL</h1>
+    <p class="tag">Somewhere out in the dark, something is still transmitting.<br>
+    Follow the repeating signal system by system, scan what you find,<br>
+    and discover what is calling.</p>
+    <label class="seed-row">SEED <input id="seed-input" type="text" placeholder="7" maxlength="24" autocomplete="off"> <span class="dim">(leave blank for a random cluster)</span></label>
+    <button id="btn-start" type="button">▶ &nbsp;BEGIN THE SEARCH</button>
+    <p class="controls">WASD / arrows — fly &nbsp;•&nbsp; hold E — scan &nbsp;•&nbsp; M — galaxy map &nbsp;•&nbsp; Esc — pause</p>
+    <p class="dim">Fuel runs the jumps. Scan planets for fuel caches and clues. The signal grows stronger toward its source.</p>
+  </div>
+</section>
+
+<!-- Ending screen -->
+<section id="screen-ending" class="screen hidden">
+  <div class="panel">
+    <p class="kicker">SIGNAL FOUND</p>
+    <h1>THE VEIL RELAY</h1>
+    <div id="ending-beats"></div>
+    <p id="ending-stats" class="stats"></p>
+    <button id="btn-again" type="button">↻ &nbsp;FLY AGAIN (NEW SEED)</button>
+  </div>
+</section>
+
+<!-- Lose screen -->
+<section id="screen-lose" class="screen hidden">
+  <div class="panel">
+    <p class="kicker">PROBE LOST</p>
+    <h1>SIGNAL FADES</h1>
+    <p class="tag">The probe is gone — but the signal is still out there, repeating.<br>Rebuild and fly again.</p>
+    <button id="btn-retry" type="button">↻ &nbsp;RETRY (R)</button>
+  </div>
+</section>
+
+<!-- Pause screen -->
+<section id="screen-pause" class="screen hidden">
+  <div class="panel">
+    <h1>PAUSED</h1>
+    <p class="tag">Esc to keep flying.</p>
+  </div>
+</section>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
