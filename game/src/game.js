@@ -168,17 +168,17 @@ export class Game {
       const d = Math.hypot(this.probe.x - px, this.probe.y - py) - p.size;
       if (d < bestD) {
         bestD = d;
-        best = { kind: 'planet', planet: p, x: px, y: py, dist: d };
+        best = { kind: 'planet', planet: p, x: px, y: py, dist: d, key: 'planet:' + p.id };
       }
     }
     if (sys.anomaly && !sys.anomaly.scanned) {
       const d = Math.hypot(this.probe.x - sys.anomaly.x, this.probe.y - sys.anomaly.y) - sys.anomaly.radius;
       if (d < bestD) {
         bestD = d;
-        best = { kind: 'anomaly', x: sys.anomaly.x, y: sys.anomaly.y, dist: d };
+        best = { kind: 'anomaly', x: sys.anomaly.x, y: sys.anomaly.y, dist: d, key: 'anomaly' };
       }
     }
-    return best && bestD < 60 ? best : null;
+    return best && bestD < 90 ? best : null;
   }
 
   completeScan(target) {
@@ -372,10 +372,11 @@ export class Game {
     if (input.down('a', 'arrowleft')) tx -= 1;
     if (input.down('d', 'arrowright')) tx += 1;
     const thrusting = tx !== 0 || ty !== 0;
+    this._thrustingNow = thrusting;
     if (thrusting && this.energy > 0) {
       const len = Math.hypot(tx, ty);
-      const ax = (tx / len) * 150;
-      const ay = (ty / len) * 150;
+      const ax = (tx / len) * 180;
+      const ay = (ty / len) * 180;
       probe.vx += ax * dt;
       probe.vy += ay * dt;
       probe.angle = Math.atan2(ay, ax);
@@ -458,12 +459,21 @@ export class Game {
         }
       }
     }
-    // Scanning.
+    // Scanning. A scan locks onto its target by key (the target object
+    // is rebuilt every frame), and while it runs the probe holds station
+    // on the target so orbit and drift cannot break it.
     const target = this.nearestScannable();
     if (target && input.down('e', ' ')) {
-      if (!this.scan || this.scan.target !== target) {
-        this.scan = { target, progress: 0 };
+      if (!this.scan || this.scan.key !== target.key) {
+        this.scan = { target, key: target.key, progress: 0 };
+      } else {
+        this.scan.target = target;
       }
+      // Hold station: ease the probe toward a point beside the target.
+      const holdX = target.x - (target.kind === 'planet' ? target.planet.size + 46 : 46);
+      const holdY = target.y;
+      probe.vx += (holdX - probe.x) * 1.4 * dt * 10 - probe.vx * 2.2 * dt;
+      probe.vy += (holdY - probe.y) * 1.4 * dt * 10 - probe.vy * 2.2 * dt;
       this.scan.progress += dt / 2.2;
       if (Math.random() < 0.12) this.sound.scanTick(this.scan.progress);
       if (this.scan.progress >= 1) {
@@ -474,12 +484,11 @@ export class Game {
     } else {
       this.scan = null;
     }
-    // Camera follows the probe.
+    // Camera follows the probe: the camera holds the world point at
+    // screen centre, so it eases toward the probe itself.
     const ctx = this.renderer;
-    const tx2 = probe.x - ctx.w / 2;
-    const ty2 = probe.y - ctx.h / 2;
-    this.cam.x += (tx2 - this.cam.x) * Math.min(1, dt * 3);
-    this.cam.y += (ty2 - this.cam.y) * Math.min(1, dt * 3);
+    this.cam.x += (probe.x - this.cam.x) * Math.min(1, dt * 3);
+    this.cam.y += (probe.y - this.cam.y) * Math.min(1, dt * 3);
     // Tutorial hints in the first half minute.
     if (this.elapsed < 30 && this.tutorialStep < 3) {
       if (this.elapsed > 2 && this.tutorialStep === 0) {
@@ -553,9 +562,9 @@ export class Game {
       this.probe.x = px - planet.size - 70;
       this.probe.y = py + 30;
       this.probe.angle = 0.2;
-      this.cam.x = this.probe.x - 640;
-      this.cam.y = this.probe.y - 360;
-      this.scan = { target: { kind: 'planet', planet, x: px, y: py, dist: 40 }, progress: 0.55 };
+      this.cam.x = this.probe.x;
+      this.cam.y = this.probe.y;
+      this.scan = { target: { kind: 'planet', planet, x: px, y: py, dist: 40, key: 'planet:' + planet.id }, key: 'planet:' + planet.id, progress: 0.55 };
       this.fuel = 78;
       this.energy = 64;
       this.hull = 91;
@@ -781,12 +790,18 @@ export class Game {
       ctx.font = (isSelected ? 'bold ' : '') + '13px system-ui, sans-serif';
       ctx.fillStyle = linked || isCurrent ? '#ffffff' : '#9fb0d8';
       ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = 5;
       ctx.fillText(s.name, x, y + 34);
+      ctx.shadowBlur = 0;
       if (s.index !== this.currentSystem && linked) {
         const cost = jumpCost(this.system, s);
         ctx.font = '11px system-ui, sans-serif';
         ctx.fillStyle = cost <= this.fuel ? '#7ef2d8' : '#ff8a7a';
+        ctx.shadowColor = 'rgba(0,0,0,0.95)';
+        ctx.shadowBlur = 4;
         ctx.fillText(`−${cost} fuel`, x, y + 50);
+        ctx.shadowBlur = 0;
       }
     }
   }

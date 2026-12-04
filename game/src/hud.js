@@ -33,7 +33,7 @@ export class Hud {
   // The galaxy map lives in the middle of the screen, clear of the top
   // bar and the bottom panel. Recomputed on resize.
   layout(width, height) {
-    this.mapView = { x: 60, y: 108, w: Math.max(300, width - 120), h: Math.max(200, height - 300) };
+    this.mapView = { x: 60, y: 100, w: Math.max(300, width - 120), h: Math.max(200, height - 260) };
   }
 
   log(codex) {

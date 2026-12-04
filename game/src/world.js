@@ -145,11 +145,11 @@ function makeSystem(rng, theme, index, isSource) {
 export function buildGalaxy(seed) {
   const rng = mulberry32(seed);
   const systems = SYSTEM_THEMES.map((theme, i) => makeSystem(rng, theme, i, i === 6));
-  const spots = shuffle(rng, [
+  const spots = [
     { x: 90, y: 300 }, { x: 240, y: 160 }, { x: 260, y: 430 },
     { x: 450, y: 300 }, { x: 560, y: 130 }, { x: 640, y: 450 },
     { x: 820, y: 290 },
-  ]);
+  ];
   // Keep the start at the left and the source at the right so the route
   // reads left to right: home, then ever further out.
   systems[0].x = 90; systems[0].y = 300;
