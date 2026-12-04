@@ -15,6 +15,10 @@ const input = new Input(canvas);
 const game = new Game(canvas, null, { seed: seedParam, shot: shotParam });
 const hud = new Hud(game);
 game.hud = hud;
+// Staged screenshot mode (?shot=): compose the scene now that the HUD
+// exists — _stageShot logs through the HUD, so it cannot run in the
+// constructor before the HUD is attached.
+if (game.shot) game._stageShot(game.shot);
 
 input.onFirstGesture = () => game.sound.ensure();
 

@@ -55,7 +55,10 @@ export class Game {
     this.dead = false;
 
     this._enterSystem(0, true);
-    if (this.shot) this._stageShot(this.shot);
+    // NOTE: _stageShot is NOT called here — it logs through the HUD,
+    // which main.js attaches after construction. main.js calls it once
+    // the HUD exists. (Calling it here crashed ?shot=map/system/ending
+    // with hud=null while ?shot=title silently worked.)
   }
 
   // ---- derived values -------------------------------------------------
@@ -80,7 +83,7 @@ export class Game {
   log(text, kind) {
     this.codex.unshift({ text, kind: kind || 'info', at: this._clock() });
     if (this.codex.length > 40) this.codex.pop();
-    this.hud.log(this.codex);
+    if (this.hud) this.hud.log(this.codex);
   }
 
   _clock() {
@@ -92,7 +95,7 @@ export class Game {
   say(text) {
     this.toast = text;
     this.toastTimer = 3.2;
-    this.hud.toast(text);
+    if (this.hud) this.hud.toast(text);
   }
 
   // ---- flow ------------------------------------------------------------
@@ -262,6 +265,10 @@ export class Game {
     if (this.toastTimer > 0) this.toastTimer -= dt;
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 2.2);
     if (this.invuln > 0) this.invuln -= dt;
+    // Staged screenshot mode (?shot=): hold the composed state exactly
+    // as _stageShot set it — no physics, no input, no scan clearing.
+    // The render loop still runs, so stars twinkle and planets glow.
+    if (this.shot) return;
     if (this.state === 'system' || this.state === 'map') this.elapsed += dt;
 
     if (input.wasPressed('m') && (this.state === 'system' || this.state === 'map')) {
