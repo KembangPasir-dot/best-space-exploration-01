@@ -95,7 +95,7 @@ export class Hud {
     const g = this.game;
     if (g.state === 'system' && g.elapsed < 30) {
       if (g.elapsed < 8) return 'WASD / arrows — fly   •   hold E near a planet — scan   •   M — galaxy map';
-      if (g.elapsed < 18) return 'Scan planets for discoveries. ⛽ marks a fuel cache. Watch your hull.';
+      if (g.elapsed < 18) return 'Scan planets for discoveries. ◆ marks a fuel cache. Watch your hull.';
       return 'The signal grows stronger toward its source. Follow it outward.';
     }
     if (g.state === 'map') return 'Click a linked system, then JUMP — or press Enter. Each jump burns fuel.';

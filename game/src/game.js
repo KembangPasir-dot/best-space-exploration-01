@@ -657,7 +657,13 @@ export class Game {
       ctx.font = '11px system-ui, sans-serif';
       ctx.fillStyle = p.scanned ? '#7ef2d8' : '#c8d4f0';
       ctx.textAlign = 'center';
-      ctx.fillText(p.name + (p.isCache ? '  ⛽' : ''), px, py - p.size - 10);
+      ctx.fillText(p.name, px, py - p.size - 10);
+      if (p.isCache && !p.scanned) {
+        // Gold diamond + FUEL tag (drawn text, not emoji — renders in any font).
+        const nw = ctx.measureText(p.name).width;
+        ctx.fillStyle = '#ffd166';
+        ctx.fillText('◆ FUEL', px + nw / 2 + 24, py - p.size - 10);
+      }
       if (!p.scanned) {
         ctx.fillStyle = 'rgba(200,212,240,0.75)';
         ctx.beginPath();
